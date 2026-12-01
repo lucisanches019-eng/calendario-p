@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calendario de Adviento de Danilo</title>
+<style>
+  :root {
+    --red: #e0162b;
+    --dark-red: #7a0b1a;
+    --blue: #1c3fd6;
+    --night-top: #060c24;
+    --night-mid: #0e1e4d;
+    --night-bot: #162e6e;
+    --gold: #ffd36b;
+    --snow: #f4f9ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background: radial-gradient(ellipse at 50% 100%, var(--night-bot) 0%, var(--night-mid) 48%, var(--night-top) 100%);
+    color: var(--snow);
+    font-family: 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding-bottom: 54px;
+  }
+
+  /* Fondo de nieve y estrellas */
+  .stars {
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 72% 18%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 42% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 88% 14%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 10% 42%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 48%, #fff, transparent),
+      radial-gradient(1px 1px at 28% 72%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 78% 76%, #fff, transparent);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Telarañas decorativas en esquinas superiores */
+  .web {
+    position: fixed;
+    top: 0;
+    width: clamp(110px, 28vw, 200px);
+    height: clamp(110px, 28vw, 200px);
+    opacity: 0.22;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .web.l { left: 0; }
+  .web.r { right: 0; transform: scaleX(-1); }
+
+  /* Guirnalda de luces navideñas */
+  .lights {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    height: 38px;
+    display: flex;
+    justify-content: space-around;
+    margin-top: -6px;
+    pointer-events: none;
+  }
+  .lights::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 12px;
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+  .bulb {
+    width: 10px;
+    height: 15px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    margin-top: 12px;
+    animation: blink 1.6s infinite alternate;
+    box-shadow: 0 0 12px 3px currentColor;
+    background: currentColor;
+  }
+  .bulb:nth-child(4n+1) { color: #ff2e4a; }
+  .bulb:nth-child(4n+2) { color: #ffd36b; animation-delay: 0.4s; }
+  .bulb:nth-child(4n+3) { color: #3aa0ff; animation-delay: 0.8s; }
+  .bulb:nth-child(4n)   { color: #4dff9a; animation-delay: 1.2s; }
+  @keyframes blink {
+    0% { opacity: 0.3; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.06); }
+  }
+
+  /* Encabezado limpio */
+  header {
+    z-index: 4;
+    text-align: center;
+    padding: 8px 16px 4px;
+    width: 100%;
+    max-width: 680px;
+  }
+  h1 {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: clamp(1.75rem, 6.5vw, 3.1rem);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    color: var(--red);
+    -webkit-text-stroke: 1.5px #fff;
+    text-shadow: 3px 3px 0 var(--blue), 0 0 24px rgba(224, 22, 43, 0.65);
+    transform: skew(-3deg);
+  }
+
+  /* Escenario principal */
+  main {
+    z-index: 4;
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 14px 20px;
+  }
+
+  /* Marco y Puerta 3D */
+  .stage {
+    position: relative;
+    width: min(350px, 88vw);
+    min-height: 495px;
+    perspective: 1400px;
+    margin: 4px auto 0;
+  }
+
+  .frame {
+    position: absolute;
+    inset: -10px;
+    border-radius: 18px 18px 8px 8px;
+    background: linear-gradient(145deg, #ffd36b, #b88318);
+    box-shadow: 0 18px 45px rgba(0,0,0,0.65), inset 0 0 0 3px #4a2a0c;
+    z-index: 1;
+  }
+
+  /* Interior revelado al abrir la puerta */
+  .room {
+    position: relative;
+    width: 100%;
+    min-height: 495px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 22%, #251942 0%, #101533 65%, #090d24 100%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 16px;
+  }
+
+  .spidey-wrap {
+    width: 100%;
+    max-width: 240px;
+    height: 230px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: visible;
+  }
+
+  .spidey-wrap svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Animación balanceo Spider-Man boca abajo */
+  #spidey-pendulum {
+    transform-origin: 130px 0px;
+    animation: swingSpidey 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes swingSpidey {
+    0%   { transform: rotate(-9deg); }
+    100% { transform: rotate(9deg); }
+  }
+
+  #santa-pom {
+    transform-origin: 144px 198px;
+    animation: pomBounce 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes pomBounce {
+    0%   { transform: translateX(-2px) rotate(-8deg); }
+    100% { transform: translateX(3px) rotate(10deg); }
+  }
+
+  .twinkle-star {
+    animation: starPulse 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes starPulse {
+    0%   { opacity: 0.45; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.12); }
+  }
+
+  /* Tarjeta dorada interior (idéntica a la referencia) */
+  .surprise-card {
+    width: 100%;
+    background: linear-gradient(145deg, rgba(24, 24, 52, 0.94), rgba(66, 14, 26, 0.94));
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px 12px 16px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(255, 211, 107, 0.14);
+    position: relative;
+    z-index: 3;
+  }
+
+  .pill-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #d8162b, #f0243a);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(224, 22, 43, 0.5);
+  }
+
+  .surprise-quote {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: clamp(1.22rem, 4.8vw, 1.52rem);
+    line-height: 1.22;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-shadow: 2px 2px 0 #3d0810, 0 0 14px rgba(255, 211, 107, 0.35);
+  }
+
+  .close-link {
+    margin-top: 10px;
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    opacity: 0.88;
+    padding: 4px 10px;
+  }
+  .close-link:hover {
+    opacity: 1;
+  }
+
+  /* Puerta frontal 3D */
+  .door {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1.25s cubic-bezier(0.45, 0.05, 0.2, 1);
+    cursor: pointer;
+    border-radius: 12px;
+    background: linear-gradient(160deg, #cf152b 0%, #800b1a 100%);
+    box-shadow: inset 0 0 0 5px rgba(255, 211, 107, 0.35), inset 0 0 36px rgba(0,0,0,0.55), 6px 0 26px rgba(0,0,0,0.6);
+    border: none;
+    color: inherit;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .door::before, .door::after {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #ab0f22, #5e0713);
+    box-shadow: inset 0 0 14px rgba(0,0,0,0.6), 0 2px 0 rgba(255, 130, 145, 0.3);
+    pointer-events: none;
+  }
+  .door::before { top: 7%; height: 36%; }
+  .door::after  { bottom: 7%; height: 36%; }
+
+  .door:hover:not(.open) {
+    animation: knock 0.55s ease;
+  }
+  @keyframes knock {
+    25% { transform: rotateY(-6deg); }
+    50% { transform: rotateY(0deg); }
+    75% { transform: rotateY(-4deg); }
+  }
+
+  .door.open {
+    transform: rotateY(-115deg);
+    pointer-events: none;
+  }
+
+  .web-door {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .wreath {
+    position: absolute;
+    top: 31%;
+    left: 50%;
+    width: 132px;
+    height: 132px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 15px solid #157a3a;
+    box-shadow: inset 0 0 8px #093819, 0 4px 12px rgba(0,0,0,0.45);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .wreath::after {
+    content: "";
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    width: 34px;
+    height: 20px;
+    transform: translateX(-50%);
+    background: var(--gold);
+    clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 50% 60%, 0 100%);
+  }
+  .wreath i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff3a52;
+    top: -11px;
+    left: 26%;
+    box-shadow: 42px 50px 0 #ff3a52, -8px 66px 0 #ffd36b, 60px 8px 0 #ffd36b;
+  }
+
+  .door-num {
+    position: relative;
+    z-index: 3;
+    margin-top: 44px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 6.2rem;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 4px 4px 0 #590612, 0 0 24px rgba(255, 211, 107, 0.65);
+  }
+
+  .door-hint {
+    position: absolute;
+    bottom: 8%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: #fff;
+    z-index: 3;
+    animation: pulseHint 1.5s infinite;
+  }
+  @keyframes pulseHint {
+    50% { opacity: 0.4; }
+  }
+
+  .knob {
+    position: absolute;
+    right: 7%;
+    top: 54%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff4b8, #c79216);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    z-index: 3;
+  }
+
+  /* Cuadrícula inferior de los 24 días (como en la imagen de referencia) */
+  .days-grid {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    width: 100%;
+    max-width: min(620px, 94vw);
+    z-index: 4;
+  }
+
+  .day-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(4px);
+    color: rgba(255, 255, 255, 0.85);
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+
+  .day-box.day-one {
+    background: var(--red);
+    border: 2px solid #fff;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(224, 22, 43, 0.55);
+  }
+  .day-box.day-one:active {
+    transform: scale(0.93);
+  }
+
+  .day-box.locked {
+    font-size: 0.95rem;
+  }
+  .day-box.shake {
+    animation: lockShake 0.38s ease;
+  }
+  @keyframes lockShake {
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+
+  /* Suelo nevado decorativo */
+  .ground {
+    position: fixed;
+    left: -5%;
+    right: -5%;
+    bottom: 0;
+    height: 36px;
+    background: linear-gradient(180deg, #eef6ff 0%, #bfd6f6 100%);
+    border-radius: 50% 50% 0 0 / 26px 26px 0 0;
+    z-index: 2;
+    box-shadow: 0 -4px 24px rgba(255,255,255,0.28);
+    pointer-events: none;
+  }
+
+  @media (max-width: 390px) {
+    .stage {
+      width: 90vw;
+      min-height: 475px;
+    }
+    .room {
+      min-height: 475px;
+      padding: 0 10px 14px;
+    }
+    .day-box {
+      width: 36px;
+      height: 36px;
+      font-size: 0.95rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<canvas id="snow"></canvas>
+
+<!-- Telarañas en esquinas -->
+<svg class="web l" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="1.1">
+  <path d="M0 0L200 0M0 0L200 60M0 0L200 130M0 0L150 200M0 0L60 200M0 0L0 200"/>
+  <path d="M40 0Q30 30 0 40M80 0Q60 60 0 80M120 0Q90 90 0 120M160 0Q120 120 0 160M200 0Q150 150 0 200"/>
+</svg>
+<svg class="web r" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="1.1">
+  <path d="M0 0L200 0M0 0L200 60M0 0L200 130M0 0L150 200M0 0L60 200M0 0L0 200"/>
+  <path d="M40 0Q30 30 0 40M80 0Q60 60 0 80M120 0Q90 90 0 120M160 0Q120 120 0 160M200 0Q150 150 0 200"/>
+</svg>
+
+<!-- Luces navideñas -->
+<div class="lights" id="lights"></div>
+
+<header>
+  <h1>Calendario de Adviento de Danilo</h1>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <div class="frame"></div>
+
+    <!-- Contenido interior: Spider-Man Navideño boca abajo + Tarjeta Sorpresa -->
+    <div class="room">
+      <div class="spidey-wrap">
+        <svg viewBox="0 0 260 235" aria-label="Spider-Man navideño colgando boca abajo de su telaraña">
+          <!-- Destellos decorativos -->
+          <path class="twinkle-star" d="M62 118 L66 127 L75 131 L66 135 L62 144 L58 135 L49 131 L58 127 Z" fill="#ffd36b"/>
+          <path class="twinkle-star" style="animation-delay:0.8s" d="M198 106 L201 113 L208 116 L201 119 L198 126 L195 119 L188 116 L195 113 Z" fill="#4cc3ff"/>
+
+          <g id="spidey-pendulum">
+            <!-- Hilo de telaraña y luces navideñas -->
+            <line x1="130" y1="0" x2="130" y2="75" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <line x1="130" y1="22" x2="117" y2="27" stroke="#ffffff" stroke-width="1.5"/>
+            <circle cx="114" cy="28" r="4.5" fill="#ff3b4e"/>
+            <line x1="130" y1="42" x2="143" y2="47" stroke="#ffffff" stroke-width="1.5"/>
+            <circle cx="146" cy="48" r="4.5" fill="#ffd36b"/>
+            <line x1="130" y1="60" x2="119" y2="64" stroke="#ffffff" stroke-width="1.5"/>
+            <circle cx="116" cy="65" r="4.2" fill="#3be87a"/>
+
+            <!-- Piernas dobladas arriba -->
+            <path d="M108 88 L88 64 L106 42 L118 52 L106 66 L120 82 Z" fill="#1c3fd6" stroke="#0c1b66" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M106 42 L118 52 L110 61 L99 51 Z" fill="#e0162b"/>
+
+            <path d="M152 88 L172 64 L154 42 L142 52 L154 66 L140 82 Z" fill="#1c3fd6" stroke="#0c1b66" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M154 42 L142 52 L150 61 L161 51 Z" fill="#e0162b"/>
+
+            <!-- Torso invertido -->
+            <path d="M104 82 Q130 74 156 82 L150 132 Q130 140 110 132 Z" fill="#e0162b" stroke="#7a0b1a" stroke-width="2.2"/>
+            <!-- Costados azules -->
+            <path d="M104 86 L112 90 L110 124 L106 122 Z" fill="#1c3fd6"/>
+            <path d="M156 86 L148 90 L150 124 L154 122 Z" fill="#1c3fd6"/>
+            <!-- Araña en el pecho -->
+            <g transform="translate(130, 108)" fill="#141414" stroke="#141414" stroke-width="1.6" stroke-linecap="round">
+              <ellipse cx="0" cy="0" rx="4.5" ry="6"/>
+              <path d="M-4 -3 L-11 -9 M4 -3 L11 -9 M-4 3 L-11 9 M4 3 L11 9"/>
+            </g>
+
+            <!-- Brazos agarrando la telaraña arriba -->
+            <path d="M110 124 L86 92 L114 68 L124 76 L104 93 L120 116 Z" fill="#1c3fd6" stroke="#0c1b66" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M114 68 L124 76 L116 84 L106 76 Z" fill="#e0162b"/>
+
+            <path d="M150 124 L174 92 L146 68 L136 76 L156 93 L140 116 Z" fill="#1c3fd6" stroke="#0c1b66" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M146 68 L136 76 L144 84 L154 76 Z" fill="#e0162b"/>
+
+            <!-- Manos en el hilo -->
+            <circle cx="130" cy="72" r="8.5" fill="#e0162b" stroke="#222" stroke-width="2"/>
+
+            <!-- Cabeza invertida -->
+            <ellipse cx="130" cy="154" rx="25" ry="27" fill="#e0162b" stroke="#7a0b1a" stroke-width="2.2"/>
+            <!-- Telaraña de la máscara -->
+            <g stroke="#7a0b1a" stroke-width="1.1" fill="none" opacity="0.75">
+              <path d="M130 127 L130 181"/>
+              <path d="M116 130 Q120 154 116 178"/>
+              <path d="M144 130 Q140 154 144 178"/>
+              <path d="M106 146 Q130 153 154 146"/>
+              <path d="M107 162 Q130 168 153 162"/>
+            </g>
+            <!-- Ojos expresivos de Spider-Man -->
+            <path d="M111 154 Q118 143 127 156 Q121 167 112 164 Q107 159 111 154 Z" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+            <path d="M149 154 Q142 143 133 156 Q139 167 148 164 Q153 159 149 154 Z" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+
+            <!-- Gorro de Santa Claus puesto hacia abajo -->
+            <path d="M104 176 Q112 214 148 214 Q162 214 166 202 Q152 204 148 192 Q154 182 156 176 Q130 170 104 176 Z" fill="#d91429" stroke="#7a0b1a" stroke-width="2.2"/>
+            <rect x="100" y="170" width="60" height="13" rx="6.5" fill="#ffffff" stroke="#d0d9e6" stroke-width="1.5"/>
+            <g id="santa-pom">
+              <circle cx="164" cy="204" r="9.5" fill="#ffffff" stroke="#d0d9e6" stroke-width="1.5"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Tarjeta con borde dorado y texto -->
+      <div class="surprise-card">
+        <div class="pill-badge">✨ SORPRESA DÍA 1 ✨</div>
+        <div class="surprise-quote">
+          "QUE NO TE DUELA LA CABEZA QUE PRONTO SE ESTRENA AVENGERS DOOMSDAY"
+        </div>
+      </div>
+
+      <button type="button" class="close-link" id="closeBtn">Volver a cerrar la puerta</button>
+    </div>
+
+    <!-- Puerta frontal del Día 1 -->
+    <button type="button" class="door" id="doorBtn" aria-label="Abrir puerta del Día 1">
+      <svg class="web-door" viewBox="0 0 340 495" fill="none" stroke="#fff" stroke-width="1.1">
+        <path d="M340 0L0 495M340 0L0 260M340 0L110 495M340 0L0 105M340 0L245 495"/>
+        <path d="M280 0Q270 42 340 72M220 0Q200 115 340 145M150 0Q120 195 340 225M60 0Q40 280 340 310"/>
+      </svg>
+      <div class="wreath"><i></i></div>
+      <div class="door-num">1</div>
+      <div class="knob"></div>
+      <div class="door-hint">Toca para abrir</div>
+    </button>
+  </div>
+
+  <!-- Cuadrícula inferior de 24 días -->
+  <div class="days-grid" id="daysGrid"></div>
+</main>
+
+<div class="ground"></div>
+
+<!-- Audio real incorporado: reproduce cancion.mp3 y corta estrictamente en el segundo 56 (jamás suena 00:57+) -->
+<audio id="bgMusic" preload="auto">
+  <source src="cancion.mp3" type="audio/mpeg">
+  <source src="Download-_4_.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // 1. Generar luces navideñas superiores
+  const lightsContainer = document.getElementById('lights');
+  const bulbCount = window.innerWidth < 480 ? 14 : 24;
+  for (let i = 0; i < bulbCount; i++) {
+    const bulb = document.createElement('div');
+    bulb.className = 'bulb';
+    lightsContainer.appendChild(bulb);
+  }
+
+  // 2. Generar cuadrícula de 24 días abajo (Día 1 activo, 2-24 con candado)
+  const daysGrid = document.getElementById('daysGrid');
+  const doorBtn = document.getElementById('doorBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  const stage = document.getElementById('stage');
+
+  for (let d = 1; d <= 24; d++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (d === 1) {
+      btn.className = 'day-box day-one';
+      btn.textContent = '1';
+      btn.setAttribute('aria-label', 'Abrir Día 1');
+      btn.addEventListener('click', () => {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!doorBtn.classList.contains('open')) {
+          openDoor();
+        }
+      });
+    } else {
+      btn.className = 'day-box locked';
+      btn.textContent = '🔒';
+      btn.setAttribute('aria-label', 'Día ' + d + ' bloqueado');
+      btn.addEventListener('click', () => {
+        btn.classList.remove('shake');
+        void btn.offsetWidth;
+        btn.classList.add('shake');
+      });
+    }
+    daysGrid.appendChild(btn);
+  }
+
+  // 3. Animación de nieve en Canvas
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let W, H, flakes = [];
+
+  function resizeSnow() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    const count = Math.min(130, Math.floor(W / 6));
+    flakes = Array.from({ length: count }, () => createFlake(true));
+  }
+
+  function createFlake(randomY) {
+    return {
+      x: Math.random() * W,
+      y: randomY ? Math.random() * H : -10,
+      r: Math.random() * 2.8 + 1,
+      s: Math.random() * 0.9 + 0.45,
+      a: Math.random() * Math.PI * 2,
+      w: Math.random() * 0.02 + 0.005
+    };
+  }
+
+  function animateSnow() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    for (const f of flakes) {
+      f.y += f.s;
+      f.a += f.w;
+      f.x += Math.sin(f.a) * 0.55 + 0.1;
+      if (f.y > H + 10 || f.x > W + 10) {
+        Object.assign(f, createFlake(false));
+      }
+      ctx.globalAlpha = 0.35 + f.r / 5;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(animateSnow);
+  }
+  window.addEventListener('resize', resizeSnow);
+  resizeSnow();
+  animateSnow();
+
+  // 4. Control estricto de audio (00:00 hasta 00:56 - jamás reproduce del 00:57 en adelante)
+  const music = document.getElementById('bgMusic');
+  const MAX_SECONDS = 56.0;
+  let guardTimer = null;
+
+  function enforceLimit() {
+    if (music.currentTime >= MAX_SECONDS) {
+      music.currentTime = 0;
+      if (!music.paused) {
+        music.play().catch(() => {});
+      }
+    }
+  }
+
+  music.addEventListener('timeupdate', enforceLimit);
+
+  function startMusic() {
+    if (music.currentTime >= MAX_SECONDS) {
+      music.currentTime = 0;
+    }
+    music.volume = 0.95;
+    music.play().catch(() => {});
+    clearInterval(guardTimer);
+    guardTimer = setInterval(enforceLimit, 120);
+  }
+
+  function stopMusic() {
+    clearInterval(guardTimer);
+    guardTimer = null;
+    music.pause();
+    music.currentTime = 0;
+  }
+
+  // 5. Abrir y cerrar puerta
+  function openDoor() {
+    if (doorBtn.classList.contains('open')) return;
+    doorBtn.classList.add('open');
+    startMusic();
+  }
+
+  function closeDoor() {
+    doorBtn.classList.remove('open');
+    stopMusic();
+  }
+
+  doorBtn.addEventListener('click', openDoor);
+  closeBtn.addEventListener('click', closeDoor);
+
+  // Pausar si sale de la pestaña en el celular
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      music.pause();
+    } else if (doorBtn.classList.contains('open')) {
+      startMusic();
+    }
+  });
+</script>
+</body>
+</html>
